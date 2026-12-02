@@ -1,0 +1,20 @@
+[
+  {
+    "id": "cyberpunk",
+    "title": "Cyberpunk Character",
+    "description": "Modeling in Blender, texturing in Substance Painter. Render in Marmoset Toolbag. Polycount: 45k.",
+    "folder": "images/work1"
+  },
+  {
+    "id": "castle",
+    "title": "Medieval Castle",
+    "description": "Environment art, ZBrush sculpting, UE5 rendering.",
+    "folder": "images/work2"
+  },
+  {
+    "id": "scifi-weapon",
+    "title": "Sci-Fi Weapon",
+    "description": "Hard surface modeling, procedural texturing.",
+    "folder": "images/work3"
+  }
+]
