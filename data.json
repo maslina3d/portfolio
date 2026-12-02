@@ -1,19 +1,19 @@
 [
   {
-    "id": "cyberpunk",
-    "title": "Cyberpunk Character",
+    "id": "tacticool",
+    "title": "Tacticool Makarov",
     "description": "Modeling in Blender, texturing in Substance Painter. Render in Marmoset Toolbag. Polycount: 45k.",
     "folder": "images/work1"
   },
   {
-    "id": "castle",
-    "title": "Medieval Castle",
+    "id": "pm",
+    "title": "The Makarov",
     "description": "Environment art, ZBrush sculpting, UE5 rendering.",
     "folder": "images/work2"
   },
   {
-    "id": "scifi-weapon",
-    "title": "Sci-Fi Weapon",
+    "id": "doctor",
+    "title": "Plague doctor portrait",
     "description": "Hard surface modeling, procedural texturing.",
     "folder": "images/work3"
   }
