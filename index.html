@@ -1,84 +1,78 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My portfolio</title>
+    <title>My 3D Works</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
     <div class="gallery-header">
-        <h1>My gallery</h1>
+        <h1>My 3D Works</h1>
     </div>
 
-    <div class="gallery-grid">
-        
-        <!-- КАРТОЧКА 1 -->
-        <a href="work1.html" class="work-card" data-folder="images/work1">
-            <!-- Картинка пустая, скрипт сам её вставит -->
-            <img src="" alt="Loading...">
-            <div class="title">Tacticool Makarov</div>
-        </a>
-
-        <!-- КАРТОЧКА 2 -->
-        <a href="work2.html" class="work-card" data-folder="images/work2">
-            <img src="" alt="Loading...">
-            <div class="title">The Makarov</div>
-        </a>
-
-        <!-- КАРТОЧКА 3 -->
-        <a href="work3.html" class="work-card" data-folder="images/work2">
-            <img src="" alt="Loading...">
-            <div class="title">Plague doctor portrait</div>
-        </a>
-
+    <!-- Сюда скрипт будет вставлять карточки -->
+    <div class="gallery-grid" id="gallery-grid">
+        <div id="loading" style="text-align: center; width: 100%; color: #888; padding: 50px;">Loading gallery...</div>
     </div>
 
-    <!-- Скрипт для автоматической загрузки превью -->
     <script>
         const githubUser = 'maslina3d'; 
         const repoName = 'portfolio';
 
-        async function loadPreviews() {
-            // Находим все карточки на странице
-            const cards = document.querySelectorAll('.work-card');
+        async function buildGallery() {
+            const grid = document.getElementById('gallery-grid');
             
-            for (const card of cards) {
-                // Берем путь к папке из атрибута data-folder
-                const folderPath = card.getAttribute('data-folder');
-                const imgElement = card.querySelector('img');
-                
-                if (!folderPath) continue;
+            try {
+                // 1. Загружаем список работ из data.json
+                const dataResponse = await fetch('data.json');
+                if (!dataResponse.ok) throw new Error('Could not load data.json');
+                const works = await dataResponse.json();
 
-                try {
-                    // Запрашиваем список файлов в папке
-                    const response = await fetch(`https://api.github.com/repos/${githubUser}/${repoName}/contents/${folderPath}`);
-                    if (!response.ok) throw new Error('Нет связи');
-                    
-                    let files = await response.json();
-                    
-                    // Фильтруем картинки и сортируем
-                    files = files
-                        .filter(file => file.name.match(/\.(jpg|jpeg|png|webp)$/i))
-                        .sort((a, b) => a.name.localeCompare(b.name));
+                grid.innerHTML = ''; // Очищаем загрузку
 
-                    // Если картинки есть, берем первую (индекс 0)
-                    if (files.length > 0) {
-                        imgElement.src = files[0].download_url;
-                        imgElement.alt = card.querySelector('.title').textContent;
-                    } else {
-                        imgElement.alt = "Нет картинок";
+                // 2. Проходимся по каждой работе
+                for (const work of works) {
+                    // Создаем карточку
+                    const card = document.createElement('a');
+                    card.href = `work.html?id=${work.id}`; // Ссылка на универсальную страницу
+                    card.className = 'work-card';
+                    
+                    const img = document.createElement('img');
+                    img.alt = work.title;
+                    
+                    const title = document.createElement('div');
+                    title.className = 'title';
+                    title.textContent = work.title;
+
+                    card.appendChild(img);
+                    card.appendChild(title);
+                    grid.appendChild(card);
+
+                    // 3. Загружаем превью (первую картинку из папки)
+                    try {
+                        const apiResponse = await fetch(`https://api.github.com/repos/${githubUser}/${repoName}/contents/${work.folder}`);
+                        if (apiResponse.ok) {
+                            let files = await apiResponse.json();
+                            files = files
+                                .filter(file => file.name.match(/\.(jpg|jpeg|png|webp)$/i))
+                                .sort((a, b) => a.name.localeCompare(b.name));
+                            
+                            if (files.length > 0) {
+                                img.src = files[0].download_url;
+                            }
+                        }
+                    } catch (e) {
+                        console.error("Preview load error for", work.folder);
                     }
-                } catch (error) {
-                    console.error(`Ошибка превью для ${folderPath}:`, error);
-                    imgElement.alt = "Ошибка загрузки";
                 }
+            } catch (error) {
+                grid.innerHTML = `<p style="color:red; width: 100%; text-align: center;">Error: ${error.message}</p>`;
             }
         }
 
-        // Запускаем
-        loadPreviews();
+        buildGallery();
     </script>
 </body>
 </html>
