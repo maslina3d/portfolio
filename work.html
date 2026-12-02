@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loading... - Portfolio</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="work-page">
+        <a href="index.html" class="back-btn">← Back to gallery</a>
+        
+        <h1 class="work-title" id="work-title">Loading...</h1>
+        <div class="work-description" id="work-description"></div>
+
+        <div class="render-container" id="image-container">
+            <div id="loading">Loading renders...</div>
+        </div>
+    </div>
+
+    <script>
+        const githubUser = 'maslina3d'; 
+        const repoName = 'portfolio';
+
+        async function loadWork() {
+            const container = document.getElementById('image-container');
+            const titleEl = document.getElementById('work-title');
+            const descEl = document.getElementById('work-description');
+            const pageTitle = document.querySelector('title');
+
+            // 1. Получаем ID работы из адресной строки (например, work.html?id=cyberpunk)
+            const urlParams = new URLSearchParams(window.location.search);
+            const workId = urlParams.get('id');
+
+            if (!workId) {
+                titleEl.textContent = "Work not found";
+                container.innerHTML = '<p style="color:red;">No work ID provided.</p>';
+                return;
+            }
+
+            try {
+                // 2. Загружаем данные из data.json
+                const dataResponse = await fetch('data.json');
+                if (!dataResponse.ok) throw new Error('Could not load data.json');
+                const works = await dataResponse.json();
+
+                // 3. Находим нужную работу по ID
+                const work = works.find(w => w.id === workId);
+
+                if (!work) {
+                    titleEl.textContent = "Work not found";
+                    container.innerHTML = '<p style="color:red;">Work with this ID does not exist.</p>';
+                    return;
+                }
+
+                // 4. Обновляем заголовки и описание
+                pageTitle.textContent = `${work.title} - Portfolio`;
+                titleEl.textContent = work.title;
+                descEl.textContent = work.description;
+
+                // 5. Загружаем картинки из папки
+                const apiResponse = await fetch(`https://api.github.com/repos/${githubUser}/${repoName}/contents/${work.folder}`);
+                if (!apiResponse.ok) throw new Error('Folder not found or network error');
+                
+                let files = await apiResponse.json();
+
+                files = files
+                    .filter(file => file.name.match(/\.(jpg|jpeg|png|webp)$/i))
+                    .sort((a, b) => a.name.localeCompare(b.name));
+
+                container.innerHTML = '';
+
+                if (files.length === 0) {
+                     container.innerHTML = '<p>No images in this folder.</p>';
+                } else {
+                    files.forEach(file => {
+                        const img = document.createElement('img');
+                        img.src = file.download_url; 
+                        img.alt = file.name;
+                        container.appendChild(img);
+                    });
+                }
+
+            } catch (error) {
+                container.innerHTML = `<p style="color:red;">Error: ${error.message}</p>`;
+                console.error(error);
+            }
+        }
+
+        loadWork();
+    </script>
+</body>
+</html>
