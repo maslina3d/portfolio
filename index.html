@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Мое 3D Портфолио</title>
-    <link rel="stylesheet" href="style.css"> <!-- Подключаем стили -->
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -15,25 +15,64 @@
     <div class="gallery-grid">
         
         <!-- КАРТОЧКА 1 -->
-        <a href="work1.html" class="work-card">
-            <!-- Тут указываем картинку-превью (лучше квадратную или 4:3) -->
-            <img src="images/preview1.jpg" alt="Название работы 1">
-            <div class="title">Makarov tacticool</div>
+        <a href="work1.html" class="work-card" data-folder="images/work1">
+            <!-- Картинка пустая, скрипт сам её вставит -->
+            <img src="" alt="Загрузка...">
+            <div class="title">Киберпанк Персонаж</div>
         </a>
 
         <!-- КАРТОЧКА 2 -->
-        <a href="work2.html" class="work-card">
-            <img src="images/preview2.jpg" alt="Название работы 2">
-            <div class="title">Makarov pistol</div>
-        </a>
-
-        <!-- КАРТОЧКА 3 -->
-        <a href="work3.html" class="work-card">
-            <img src="images/preview3.jpg" alt="Название работы 3">
-            <div class="title">Plague doctor portrait</div>
+        <a href="work2.html" class="work-card" data-folder="images/work2">
+            <img src="" alt="Загрузка...">
+            <div class="title">Средневековый замок</div>
         </a>
 
     </div>
 
+    <!-- Скрипт для автоматической загрузки превью -->
+    <script>
+        const githubUser = 'maslina3d'; 
+        const repoName = 'portfolio';
+
+        async function loadPreviews() {
+            // Находим все карточки на странице
+            const cards = document.querySelectorAll('.work-card');
+            
+            for (const card of cards) {
+                // Берем путь к папке из атрибута data-folder
+                const folderPath = card.getAttribute('data-folder');
+                const imgElement = card.querySelector('img');
+                
+                if (!folderPath) continue;
+
+                try {
+                    // Запрашиваем список файлов в папке
+                    const response = await fetch(`https://api.github.com/repos/${githubUser}/${repoName}/contents/${folderPath}`);
+                    if (!response.ok) throw new Error('Нет связи');
+                    
+                    let files = await response.json();
+                    
+                    // Фильтруем картинки и сортируем
+                    files = files
+                        .filter(file => file.name.match(/\.(jpg|jpeg|png|webp)$/i))
+                        .sort((a, b) => a.name.localeCompare(b.name));
+
+                    // Если картинки есть, берем первую (индекс 0)
+                    if (files.length > 0) {
+                        imgElement.src = files[0].download_url;
+                        imgElement.alt = card.querySelector('.title').textContent;
+                    } else {
+                        imgElement.alt = "Нет картинок";
+                    }
+                } catch (error) {
+                    console.error(`Ошибка превью для ${folderPath}:`, error);
+                    imgElement.alt = "Ошибка загрузки";
+                }
+            }
+        }
+
+        // Запускаем
+        loadPreviews();
+    </script>
 </body>
 </html>
