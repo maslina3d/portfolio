@@ -4,28 +4,72 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Киберпанк Персонаж - Портфолио</title>
-    <link rel="stylesheet" href="style.css"> <!-- Те же стили -->
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Добавим немного стилей для загрузки */
+        #loading { text-align: center; padding: 50px; color: #888; }
+    </style>
 </head>
 <body>
 
     <div class="work-page">
-        <!-- Кнопка назад на главную -->
         <a href="index.html" class="back-btn">← Назад в галерею</a>
         
-        <!-- Заголовок и описание -->
         <h1 class="work-title">Киберпанк Персонаж</h1>
         <div class="work-description">
-            Моделирование в Blender, текстурирование в Substance Painter. 
-            Рендер в Marmoset Toolbag. Полигонаж: 45к.
+            Моделирование в Blender, текстурирование в Substance Painter.
         </div>
 
-        <!-- Блок с самими рендерами (они будут идти друг под другом) -->
-        <div class="render-container">
-            <img src="images/work1_render1.jpg" alt="Рендер 1">
-            <img src="images/work1_render2.jpg" alt="Рендер 2">
-            <img src="images/work1_render3.jpg" alt="Рендер 3">
+        <!-- Сюда скрипт будет вставлять картинки -->
+        <div class="render-container" id="image-container">
+            <div id="loading">Загрузка рендеров...</div>
         </div>
     </div>
 
+    <!-- Тот самый магический скрипт -->
+    <script>
+        // 1. ВАШИ ДАННЫЕ. ЗАМЕНИТЕ ИХ!
+        const githubUser = 'ваш_логин_на_гитхабе'; 
+        const repoName = 'ваш_логин_на_гитхабе.github.io'; // Или название вашего репозитория
+        const folderPath = 'images/work1'; // Путь к папке с этой работой
+
+        // 2. Функция запроса к GitHub
+        async function loadImages() {
+            const container = document.getElementById('image-container');
+            
+            try {
+                // Делаем запрос к GitHub API
+                const response = await fetch(`https://api.github.com/repos/${githubUser}/${repoName}/contents/${folderPath}`);
+                
+                if (!response.ok) throw new Error('Папка не найдена или ошибка сети');
+                
+                let files = await response.json();
+
+                // 3. Фильтруем только картинки (jpg, png, webp) и сортируем по алфавиту
+                files = files
+                    .filter(file => file.name.match(/\.(jpg|jpeg|png|webp)$/i))
+                    .sort((a, b) => a.name.localeCompare(b.name));
+
+                // Очищаем контейнер от надписи "Загрузка..."
+                container.innerHTML = '';
+
+                // 4. Создаем картинки и вставляем на страницу
+                files.forEach(file => {
+                    const img = document.createElement('img');
+                    // Ссылка на скачивание картинки
+                    img.src = file.download_url; 
+                    img.alt = file.name;
+                    container.appendChild(img);
+                });
+
+            } catch (error) {
+                container.innerHTML = `<p style="color:red;">Ошибка: ${error.message}</p>`;
+                console.error(error);
+            }
+        }
+
+        // Запускаем загрузку
+        loadImages();
+    </script>
 </body>
 </html>
