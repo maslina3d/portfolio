@@ -3,60 +3,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tacticool makarov with mods</title>
+    <!-- Оставляем пустым, скрипт заполнит его позже -->
+    <title>Загрузка...</title>
     <link rel="stylesheet" href="style.css">
     <style>
-        /* Добавим немного стилей для загрузки */
         #loading { text-align: center; padding: 50px; color: #888; }
     </style>
 </head>
 <body>
 
     <div class="work-page">
-        <a href="index.html" class="back-btn">← Back to gallery</a>
+        <a href="index.html" class="back-btn">← Назад в галерею</a>
         
-        <h1 class="work-title">Makarov with mods</h1>
+        <!-- Оставляем пустым, скрипт заполнит его позже -->
+        <h1 class="work-title"></h1>
         <div class="work-description">
-            Software used: Blender, Plasticity, Substance painter, Photoshop, Zbrush.
+            Моделирование в Blender, текстурирование в Substance Painter.
         </div>
 
-        <!-- Сюда скрипт будет вставлять картинки -->
         <div class="render-container" id="image-container">
             <div id="loading">Загрузка рендеров...</div>
         </div>
     </div>
 
-    <!-- Тот самый магический скрипт -->
     <script>
-        // 1. ВАШИ ДАННЫЕ. ЗАМЕНИТЕ ИХ!
+        // 1. ВАШИ ДАННЫЕ
         const githubUser = 'maslina3d'; 
-        const repoName = 'portfolio'; // Или название вашего репозитория
-        const folderPath = 'images/work1'; // Путь к папке с этой работой
+        const repoName = 'portfolio';
+        const folderPath = 'images/work1';
+        
+        // 2. НАЗВАНИЕ РАБОТЫ (Пишем только один раз здесь!)
+        const workTitle = 'Tacticool makarov'; 
 
-        // 2. Функция запроса к GitHub
+        // 3. Автоматически применяем название
+        document.title = workTitle + ' - Портфолио'; // Меняет текст во вкладке браузера
+        document.querySelector('.work-title').textContent = workTitle; // Меняет заголовок H1 на странице
+
+        // 4. Функция запроса к GitHub (загрузка картинок)
         async function loadImages() {
             const container = document.getElementById('image-container');
             
             try {
-                // Делаем запрос к GitHub API
                 const response = await fetch(`https://api.github.com/repos/${githubUser}/${repoName}/contents/${folderPath}`);
-                
                 if (!response.ok) throw new Error('Папка не найдена или ошибка сети');
                 
                 let files = await response.json();
 
-                // 3. Фильтруем только картинки (jpg, png, webp) и сортируем по алфавиту
                 files = files
                     .filter(file => file.name.match(/\.(jpg|jpeg|png|webp)$/i))
                     .sort((a, b) => a.name.localeCompare(b.name));
 
-                // Очищаем контейнер от надписи "Загрузка..."
                 container.innerHTML = '';
 
-                // 4. Создаем картинки и вставляем на страницу
                 files.forEach(file => {
                     const img = document.createElement('img');
-                    // Ссылка на скачивание картинки
                     img.src = file.download_url; 
                     img.alt = file.name;
                     container.appendChild(img);
@@ -68,7 +68,6 @@
             }
         }
 
-        // Запускаем загрузку
         loadImages();
     </script>
 </body>
